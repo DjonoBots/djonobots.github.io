@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DjonBot — Bot d’automatisation multi-jeux</title>
+<meta name="description" content="DjonBot est un bot multi-jeux : il automatise la gestion des ressources, les améliorations de bâtiments et la construction dans plusieurs jeux mobiles de stratégie, sans modifier les fichiers des jeux.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html{scroll-behavior:smooth;}
+  *{box-sizing:border-box;}
+  body{margin:0; background:#090A0F; font-family:'Inter',system-ui,sans-serif; color:#E8ECF4;}
+  h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif; margin:0;}
+  a{color:#E8B44C; text-decoration:none;}
+  a:hover{color:#F4CC72;}
+  ::selection{background:#E8B44C; color:#0A0E16;}
+  img,svg{max-width:100%;}
+  .wrap{max-width:1240px; margin:0 auto; padding-left:32px; padding-right:32px;}
+  .btn-primary{display:inline-flex; align-items:center; gap:10px; background:#E8B44C; color:#0A0E16; font-weight:700; border-radius:12px; transition:transform .15s ease, box-shadow .15s ease;}
+  .btn-primary:hover{transform:translateY(-1px); box-shadow:0 12px 28px -10px rgba(232,180,76,0.45); color:#0A0E16;}
+  .btn-ghost{display:inline-flex; align-items:center; gap:8px; border:1px solid rgba(255,255,255,0.14); color:#E8ECF4; font-weight:600; border-radius:12px; transition:background .15s ease, border-color .15s ease;}
+  .btn-ghost:hover{background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.22); color:#E8ECF4;}
+  .nav-link{color:#B7BFCF; font-size:14px; font-weight:500; transition:color .15s ease;}
+  .nav-link:hover{color:#F4F6FB;}
+  .card{padding:26px; border-radius:16px; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); transition:border-color .15s ease, transform .15s ease;}
+  .card:hover{border-color:rgba(232,180,76,0.35); transform:translateY(-2px);}
+  .icon-badge{width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center; margin-bottom:16px;}
+  #lang-select{appearance:none; -webkit-appearance:none; background-color:rgba(255,255,255,0.05); color:#E8ECF4; border:1px solid rgba(255,255,255,0.16); border-radius:999px; padding:8px 30px 8px 14px; font-size:13px; font-weight:600; font-family:'Inter',system-ui,sans-serif; cursor:pointer; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6' fill='none'><path d='M1 1l4 4 4-4' stroke='%23B7BFCF' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>"); background-repeat:no-repeat; background-position:right 12px center;}
+  #lang-select:hover{border-color:rgba(255,255,255,0.3);}
+  #lang-select option{background-color:#12141C; color:#E8ECF4;}
+  @media (max-width: 720px){
+    h1{font-size:36px !important;}
+    .hero-pad{padding-top:48px !important; padding-bottom:56px !important;}
+  }
+</style>
+</head>
+<body>
+
+<div id="top" style="width:100%; overflow-x:hidden; background:
+  radial-gradient(1100px 560px at 85% -8%, rgba(232,180,76,0.10), transparent),
+  radial-gradient(900px 480px at 8% 4%, rgba(79,209,197,0.08), transparent),
+  #090A0F; min-height:100%;">
+
+  <!-- ===== NAV ===== -->
+  <header style="position:sticky; top:0; z-index:20; backdrop-filter:blur(10px); background:rgba(9,10,15,0.75); border-bottom:1px solid rgba(255,255,255,0.06);">
+    <div class="wrap" style="display:flex; align-items:center; justify-content:space-between; gap:16px; padding-top:16px; padding-bottom:16px; flex-wrap:wrap;">
+      <a href="#top" style="display:flex; align-items:center; gap:10px; font-weight:700; font-size:19px; color:#F4F6FB;">
+        <svg width="30" height="30" viewBox="0 0 34 34" fill="none" role="img" aria-label="Logo DjonBot">
+          <path d="M17 2 L30 9 V25 L17 32 L4 25 V9 Z" stroke="#E8B44C" stroke-width="2" fill="rgba(232,180,76,0.08)"/>
+          <path d="M12 17 L16 21 L23 12" stroke="#E8B44C" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        DjonBot
+      </a>
+      <nav aria-label="Navigation principale" style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
+        <a class="nav-link" data-i18n="nav_features" href="#fonctionnalites">Fonctionnalités</a>
+        <a class="nav-link" data-i18n="nav_how" href="#comment-ca-marche">Comment ça marche</a>
+        <a class="nav-link" data-i18n="nav_news" href="#nouveautes">Nouveautés</a>
+        <select id="lang-select" aria-label="Choisir la langue / Choose language" onchange="djonbotSetLang(this.value)">
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+          <option value="de">Deutsch</option>
+          <option value="es">Español</option>
+          <option value="it">Italiano</option>
+          <option value="zh-Hans">简体中文</option>
+          <option value="zh-Hant">繁體中文</option>
+          <option value="ko">한국어</option>
+          <option value="ja">日本語</option>
+          <option value="ru">Русский</option>
+          <option value="pt-BR">Português (Brasil)</option>
+          <option value="tr">Türkçe</option>
+          <option value="vi">Tiếng Việt</option>
+        </select>
+        <a href="#telechargement" class="btn-primary" style="font-size:14px; padding:10px 20px; border-radius:999px;">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1v9M4.5 7L8 10.5 11.5 7M2 13.5h12" stroke="#0A0E16" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="nav_download">Télécharger</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===== HERO ===== -->
+  <section class="wrap hero-pad" style="padding-top:76px; padding-bottom:92px; display:flex; flex-wrap:wrap; align-items:center; gap:56px;">
+    <div style="flex:1 1 440px; min-width:0;">
+      <div data-i18n="hero_badge" style="display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:rgba(232,180,76,0.10); border:1px solid rgba(232,180,76,0.28); color:#E8B44C; font-size:13px; font-weight:600; margin-bottom:26px;">
+        Automatisation visuelle · Multi-jeux
+      </div>
+      <h1 data-i18n="hero_title" style="margin:0 0 20px; font-size:50px; line-height:1.12; font-weight:700; color:#F4F6FB; letter-spacing:-0.01em;">
+        Vos comptes de ferme tournent,<br>même quand vous dormez.
+      </h1>
+      <p data-i18n="hero_text" style="margin:0 0 34px; font-size:18px; line-height:1.65; color:#AEB6C6; max-width:520px;">
+        DjonBot est un bot multi-jeux conçu pour vos comptes de ferme. Il les fait jouer comme le ferait un vrai joueur — sans jamais modifier les fichiers du jeu — pour récolter, construire, améliorer les bâtiments et envoyer les ressources vers votre compte principal, que vous continuez à jouer vous-même.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:14px; margin-bottom:18px;">
+        <a href="#telechargement" class="btn-primary" style="font-size:16px; padding:15px 26px;">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1v9M4.5 7L8 10.5 11.5 7M2 13.5h12" stroke="#0A0E16" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="hero_cta_primary">Télécharger pour Windows</span>
+        </a>
+        <a href="#fonctionnalites" class="btn-ghost" style="font-size:16px; padding:15px 26px;">
+          <span data-i18n="hero_cta_secondary">Voir les fonctionnalités</span>
+        </a>
+      </div>
+      <p data-i18n="hero_note" style="margin:0; font-size:13px; color:#7B8396;">Windows 10/11 · nécessite un appareil ou émulateur connecté en ADB</p>
+    </div>
+
+    <!-- decorative app mockup -->
+    <div style="flex:1 1 380px; min-width:0; max-width:460px;">
+      <div style="position:relative; border-radius:20px; padding:22px; background:linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.09); box-shadow:0 30px 80px -20px rgba(0,0,0,0.6);">
+        <div style="display:flex; align-items:center; gap:7px; margin-bottom:18px;">
+          <span style="width:10px;height:10px;border-radius:50%;background:#F08A5D;"></span>
+          <span style="width:10px;height:10px;border-radius:50%;background:#F4CC72;"></span>
+          <span style="width:10px;height:10px;border-radius:50%;background:#7FD6C2;"></span>
+          <span style="margin-left:auto; font-size:12px; color:#7B8396;">Upgrade Buildings</span>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:11px 13px; border-radius:10px; background:rgba(255,255,255,0.035); margin-bottom:8px;">
+          <span style="font-size:14px; color:#E8ECF4;">Mill</span>
+          <span style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#E8B44C;">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3 3 7-7" stroke="#E8B44C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-i18n="status_progress">En cours</span>
+          </span>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:11px 13px; border-radius:10px; background:rgba(255,255,255,0.035); margin-bottom:8px;">
+          <span style="font-size:14px; color:#E8ECF4;">Lumber Camp</span>
+          <span style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#7FD6C2;">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3 3 7-7" stroke="#7FD6C2" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-i18n="status_done">Terminé</span>
+          </span>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:11px 13px; border-radius:10px; background:rgba(255,255,255,0.035); margin-bottom:8px;">
+          <span style="font-size:14px; color:#E8ECF4;">Stable</span>
+          <span style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#7B8396;">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.3" stroke="#7B8396" stroke-width="1.6"/></svg>
+            <span data-i18n="status_waiting">En attente</span>
+          </span>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:11px 13px; border-radius:10px; background:rgba(255,255,255,0.035); margin-bottom:18px;">
+          <span style="font-size:14px; color:#E8ECF4;">Pikemen Barracks</span>
+          <span style="display:inline-flex; align-items:center; gap:6px; font-size:12px; color:#7B8396;">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="5.3" stroke="#7B8396" stroke-width="1.6"/></svg>
+            <span data-i18n="status_waiting">En attente</span>
+          </span>
+        </div>
+
+        <div style="height:6px; border-radius:999px; background:rgba(255,255,255,0.06); overflow:hidden; margin-bottom:8px;">
+          <div style="width:38%; height:100%; background:#E8B44C;"></div>
+        </div>
+        <p data-i18n="mock_footer_note" style="margin:0; font-size:12px; color:#7B8396;">2 / 5 bâtiments traités · compte "Royaume-1"</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FEATURES ===== -->
+  <section id="fonctionnalites" class="wrap" style="padding-top:40px; padding-bottom:100px;">
+    <h2 data-i18n="features_title" style="font-size:34px; font-weight:700; color:#F4F6FB;">Ce que DjonBot automatise</h2>
+    <p data-i18n="features_intro" style="color:#AEB6C6; font-size:16px; max-width:620px; margin:14px 0 48px; line-height:1.6;">
+      Un bot intelligent, pas un hack : il observe l'écran et clique comme vous le feriez, sans jamais toucher aux fichiers du jeu.
+    </p>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px,1fr)); gap:18px;">
+
+      <div class="card">
+        <div class="icon-badge" style="background:rgba(232,180,76,0.12);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.7-6.2 10-6.2S22 12 22 12s-3.7 6.2-10 6.2S2 12 2 12Z" stroke="#E8B44C" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="#E8B44C" stroke-width="1.6"/></svg>
+        </div>
+        <h3 data-i18n="feat1_title" style="margin:0 0 8px; font-size:17px; color:#F4F6FB;">Automatisation intelligente</h3>
+        <p data-i18n="feat1_desc" style="margin:0; font-size:14px; line-height:1.6; color:#AEB6C6;">DjonBot lit l'écran et agit comme un joueur — aucune modification des fichiers du jeu.</p>
+      </div>
+
+      <div class="card">
+        <div class="icon-badge" style="background:rgba(79,209,197,0.12);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="2.4" stroke="#4FD1C5" stroke-width="1.6"/><path d="M5 6v6c0 1.3 3.1 2.4 7 2.4s7-1.1 7-2.4V6" stroke="#4FD1C5" stroke-width="1.6"/><path d="M5 12v6c0 1.3 3.1 2.4 7 2.4s7-1.1 7-2.4v-6" stroke="#4FD1C5" stroke-width="1.6"/></svg>
+        </div>
+        <h3 data-i18n="feat2_title" style="margin:0 0 8px; font-size:17px; color:#F4F6FB;">Gestion des ressources</h3>
+        <p data-i18n="feat2_desc" style="margin:0; font-size:14px; line-height:1.6; color:#AEB6C6;">Collecte Nourriture, Bois, Or et Pierre en continu, sans que vous ayez à surveiller la carte.</p>
+      </div>
+
+      <div class="card">
+        <div class="icon-badge" style="background:rgba(124,140,248,0.14);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20l6-6M14.5 3.5l6 6-3 3-6-6 3-3Z" stroke="#7C8CF8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.5 7.5l-7.5 7.5" stroke="#7C8CF8" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <h3 data-i18n="feat3_title" style="margin:0 0 8px; font-size:17px; color:#F4F6FB;">Améliorations de bâtiments</h3>
+        <p data-i18n="feat3_desc" style="margin:0; font-size:14px; line-height:1.6; color:#AEB6C6;">File d'attente automatique pour chaque bâtiment, en mode Ville complète ou bâtiment par bâtiment.</p>
+      </div>
+
+      <div class="card">
+        <div class="icon-badge" style="background:rgba(244,204,114,0.14);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8" r="3.2" stroke="#F4CC72" stroke-width="1.6"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="#F4CC72" stroke-width="1.6"/><circle cx="17" cy="8.5" r="2.4" stroke="#F4CC72" stroke-width="1.6"/><path d="M15.5 14.2c2.7.3 4.5 2.6 4.5 5.8" stroke="#F4CC72" stroke-width="1.6"/></svg>
+        </div>
+        <h3 data-i18n="feat4_title" style="margin:0 0 8px; font-size:17px; color:#F4F6FB;">Multi-comptes</h3>
+        <p data-i18n="feat4_desc" style="margin:0; font-size:14px; line-height:1.6; color:#AEB6C6;">Plusieurs appareils ou émulateurs en parallèle, chacun avec son propre profil et ses propres réglages.</p>
+      </div>
+
+      <div class="card">
+        <div class="icon-badge" style="background:rgba(127,214,194,0.14);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6l7-3Z" stroke="#7FD6C2" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="#7FD6C2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h3 data-i18n="feat5_title" style="margin:0 0 8px; font-size:17px; color:#F4F6FB;">Récupération intelligente</h3>
+        <p data-i18n="feat5_desc" style="margin:0; font-size:14px; line-height:1.6; color:#AEB6C6;">Un popup inattendu ou un blocage ? Le bot le détecte, demande de l'aide si besoin, puis reprend seul.</p>
+      </div>
+
+      <div class="card">
+        <div class="icon-badge" style="background:rgba(240,138,93,0.14);">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.2" stroke="#F08A5D" stroke-width="1.6"/><path d="M12 7.5V12l3 2" stroke="#F08A5D" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h3 data-i18n="feat6_title" style="margin:0 0 8px; font-size:17px; color:#F4F6FB;">Planification</h3>
+        <p data-i18n="feat6_desc" style="margin:0; font-size:14px; line-height:1.6; color:#AEB6C6;">Enchaîne les actions dans l'ordre choisi, du réveil de la ville jusqu'au dernier bâtiment, sans votre attention.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== HOW IT WORKS ===== -->
+  <section id="comment-ca-marche" class="wrap" style="padding-bottom:100px;">
+    <h2 data-i18n="how_title" style="font-size:30px; font-weight:700; color:#F4F6FB; margin-bottom:44px;">Comment ça marche</h2>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:28px;">
+      <div>
+        <div style="width:36px; height:36px; border-radius:10px; background:rgba(232,180,76,0.12); color:#E8B44C; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px; margin-bottom:14px;">1</div>
+        <h3 data-i18n="how1_title" style="margin:0 0 8px; font-size:16px; color:#F4F6FB;">Téléchargez et installez</h3>
+        <p data-i18n="how1_desc" style="margin:0; font-size:14px; line-height:1.6; color:#AEB6C6;">Récupérez l'installeur Windows et lancez DjonBot comme n'importe quelle application.</p>
+      </div>
+      <div>
+        <div style="width:36px; height:36px; border-radius:10px; background:rgba(232,180,76,0.12); color:#E8B44C; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px; margin-bottom:14px;">2</div>
+        <h3 data-i18n="how2_title" style="margin:0 0 8px; font-size:16px; color:#F4F6FB;">Connectez votre appareil</h3>
+        <p data-i18n="how2_desc" style="margin:0; font-size:14px; line-height:1.6; color:#AEB6C6;">Reliez votre téléphone ou votre émulateur via ADB — DjonBot le détecte automatiquement.</p>
+      </div>
+      <div>
+        <div style="width:36px; height:36px; border-radius:10px; background:rgba(232,180,76,0.12); color:#E8B44C; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px; margin-bottom:14px;">3</div>
+        <h3 data-i18n="how3_title" style="margin:0 0 8px; font-size:16px; color:#F4F6FB;">Choisissez vos actions</h3>
+        <p data-i18n="how3_desc" style="margin:0; font-size:14px; line-height:1.6; color:#AEB6C6;">Cochez les bâtiments et les tâches à automatiser, puis laissez DjonBot tourner en arrière-plan.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== NOUVEAUTÉS ===== -->
+  <section id="nouveautes" class="wrap" style="padding-bottom:100px;">
+    <h2 data-i18n="news_title" style="font-size:30px; font-weight:700; color:#F4F6FB;">Toujours en progrès</h2>
+    <p data-i18n="news_intro" style="color:#AEB6C6; font-size:15px; max-width:600px; margin:12px 0 40px; line-height:1.6;">
+      DjonBot évolue en continu : chaque mise à jour le rend plus rapide et plus fiable.
+    </p>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px,1fr)); gap:18px;">
+      <div style="padding:24px; border-radius:16px; background:rgba(255,255,255,0.025); border:1px solid rgba(255,255,255,0.06);">
+        <div class="icon-badge" style="width:38px; height:38px; background:rgba(232,180,76,0.12);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" stroke="#E8B44C" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </div>
+        <h3 data-i18n="news1_title" style="margin:0 0 8px; font-size:15px; color:#F4F6FB;">Plus rapide</h3>
+        <p data-i18n="news1_desc" style="margin:0; font-size:13.5px; line-height:1.6; color:#AEB6C6;">Les files d'amélioration de bâtiments s'enchaînent directement, sans rouvrir chaque écran.</p>
+      </div>
+      <div style="padding:24px; border-radius:16px; background:rgba(255,255,255,0.025); border:1px solid rgba(255,255,255,0.06);">
+        <div class="icon-badge" style="width:38px; height:38px; background:rgba(127,214,194,0.14);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6l7-3Z" stroke="#7FD6C2" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </div>
+        <h3 data-i18n="news2_title" style="margin:0 0 8px; font-size:15px; color:#F4F6FB;">Plus fiable</h3>
+        <p data-i18n="news2_desc" style="margin:0; font-size:13.5px; line-height:1.6; color:#AEB6C6;">Le bot sait reconnaître quand il est bloqué et demande de l'aide au lieu de rester figé sur un popup.</p>
+      </div>
+      <div style="padding:24px; border-radius:16px; background:rgba(255,255,255,0.025); border:1px solid rgba(255,255,255,0.06);">
+        <div class="icon-badge" style="width:38px; height:38px; background:rgba(124,140,248,0.14);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4h9l3 3v13H6V4Z" stroke="#7C8CF8" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 11h6M9 15h6" stroke="#7C8CF8" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </div>
+        <h3 data-i18n="news3_title" style="margin:0 0 8px; font-size:15px; color:#F4F6FB;">Plus facile à suivre</h3>
+        <p data-i18n="news3_desc" style="margin:0; font-size:13.5px; line-height:1.6; color:#AEB6C6;">Chaque action signale son état en temps réel : vous savez toujours ce qui tourne sur chaque compte.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DOWNLOAD CTA ===== -->
+  <section id="telechargement" class="wrap" style="padding-bottom:96px;">
+    <div style="border-radius:24px; padding:60px 40px; text-align:center; background:linear-gradient(135deg, rgba(232,180,76,0.12), rgba(79,209,197,0.07)); border:1px solid rgba(255,255,255,0.08);">
+      <h2 data-i18n="dl_title" style="margin:0 0 14px; font-size:30px; font-weight:700; color:#F4F6FB;">Prêt à laisser DjonBot jouer pour vous ?</h2>
+      <p data-i18n="dl_text" style="margin:0 auto 30px; font-size:16px; color:#AEB6C6; max-width:460px; line-height:1.6;">
+        Installez DjonBot sur Windows et laissez-le gérer vos bâtiments et vos ressources pendant que vous faites autre chose.
+      </p>
+      <!-- Lien mis a jour tout seul par le script en bas de page : dernier .exe publie sur GitHub
+           (DjonoBots/DjonBots-releases, release "Latest"). Ce href est le secours. -->
+      <a id="dl-btn" href="https://github.com/DjonoBots/DjonBots-releases/releases/latest" class="btn-primary" style="font-size:16px; padding:15px 30px;">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1v9M4.5 7L8 10.5 11.5 7M2 13.5h12" stroke="#0A0E16" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="dl_button">Télécharger</span>
+      </a>
+      <p id="dl-version" style="margin:12px 0 0; font-size:14px; color:#AEB6C6; min-height:1.3em;"></p>
+      <p data-i18n="dl_note" style="margin:16px 0 0; font-size:13px; color:#7B8396;">Windows 10/11 · nécessite un appareil ou émulateur connecté en ADB</p>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer style="border-top:1px solid rgba(255,255,255,0.06);">
+    <div class="wrap" style="padding-top:36px; padding-bottom:36px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:10px; font-weight:700; font-size:16px; color:#F4F6FB;">
+          <svg width="22" height="22" viewBox="0 0 34 34" fill="none" aria-hidden="true"><path d="M17 2 L30 9 V25 L17 32 L4 25 V9 Z" stroke="#E8B44C" stroke-width="2" fill="rgba(232,180,76,0.08)"/><path d="M12 17 L16 21 L23 12" stroke="#E8B44C" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          DjonBot
+        </div>
+        <nav aria-label="Navigation de pied de page" style="display:flex; gap:24px; flex-wrap:wrap;">
+          <a class="nav-link" data-i18n="nav_features" href="#fonctionnalites">Fonctionnalités</a>
+          <a class="nav-link" data-i18n="nav_news" href="#nouveautes">Nouveautés</a>
+          <a class="nav-link" data-i18n="nav_download" href="#telechargement">Télécharger</a>
+        </nav>
+      </div>
+      <p data-i18n="footer_legal" style="margin:22px 0 0; font-size:12px; line-height:1.6; color:#5C6577; max-width:680px;">
+        © 2026 DjonBot. Outil indépendant, non affilié aux éditeurs des jeux pris en charge. Les noms des jeux sont des marques de leurs propriétaires respectifs. À utiliser de façon responsable et conformément aux conditions d'utilisation de chaque jeu.
+      </p>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var dict = {
+    nav_features: { fr:"Fonctionnalités", en:"Features", de:"Funktionen", es:"Funciones", it:"Funzionalità", "zh-Hans":"功能", "zh-Hant":"功能", ko:"기능", ja:"機能", ru:"Возможности", "pt-BR":"Funcionalidades", tr:"Özellikler", vi:"Tính năng" },
+    nav_how: { fr:"Comment ça marche", en:"How it works", de:"So funktioniert's", es:"Cómo funciona", it:"Come funziona", "zh-Hans":"工作原理", "zh-Hant":"運作原理", ko:"작동 방식", ja:"使い方", ru:"Как это работает", "pt-BR":"Como funciona", tr:"Nasıl çalışır", vi:"Cách hoạt động" },
+    nav_news: { fr:"Nouveautés", en:"What's new", de:"Neuigkeiten", es:"Novedades", it:"Novità", "zh-Hans":"最新动态", "zh-Hant":"最新動態", ko:"업데이트 소식", ja:"新着情報", ru:"Новости", "pt-BR":"Novidades", tr:"Yenilikler", vi:"Có gì mới" },
+    nav_download: { fr:"Télécharger", en:"Download", de:"Herunterladen", es:"Descargar", it:"Scarica", "zh-Hans":"下载", "zh-Hant":"下載", ko:"다운로드", ja:"ダウンロード", ru:"Скачать", "pt-BR":"Baixar", tr:"İndir", vi:"Tải xuống" },
+
+    hero_badge: { fr:"Automatisation visuelle · Multi-jeux", en:"Visual automation · Multi-game", de:"Visuelle Automatisierung · Mehrere Spiele", es:"Automatización visual · Multijuego", it:"Automazione visiva · Multi-gioco", "zh-Hans":"可视化自动操作 · 多款游戏", "zh-Hant":"可視化自動操作 · 多款遊戲", ko:"시각적 자동화 · 멀티 게임", ja:"ビジュアル自動化 · マルチゲーム対応", ru:"Визуальная автоматизация · Несколько игр", "pt-BR":"Automação visual · Multijogos", tr:"Görsel otomasyon · Çoklu oyun", vi:"Tự động hóa trực quan · Đa trò chơi" },
+    hero_title: { fr:"Vos comptes de ferme tournent,<br>même quand vous dormez.", en:"Your farm accounts keep running,<br>even while you sleep.", de:"Ihre Farm-Accounts laufen weiter,<br>auch wenn Sie schlafen.", es:"Tus cuentas granja siguen funcionando,<br>incluso mientras duermes.", it:"I tuoi account farm vanno avanti,<br>anche mentre dormi.", "zh-Hans":"即使您在睡觉，<br>您的农场账号依然在运转。", "zh-Hant":"即使您在睡覺，<br>您的農場帳號依然在運轉。", ko:"잠자는 동안에도<br>파밍 계정은 계속 돌아갑니다.", ja:"眠っている間も、<br>ファームアカウントは動き続けます。", ru:"Ваши фарм-аккаунты работают,<br>даже пока вы спите.", "pt-BR":"Suas contas farm continuam rodando,<br>mesmo enquanto você dorme.", tr:"Farm hesaplarınız çalışmaya devam eder,<br>siz uyurken bile.", vi:"Các tài khoản farm của bạn vẫn chạy,<br>ngay cả khi bạn ngủ." },
+    hero_text: { fr:"DjonBot est un bot multi-jeux conçu pour vos comptes de ferme. Il les fait jouer comme le ferait un vrai joueur — sans jamais modifier les fichiers du jeu — pour récolter, construire, améliorer les bâtiments et envoyer les ressources vers votre compte principal, que vous continuez à jouer vous-même.", en:"DjonBot is a multi-game bot built for your farm accounts. It plays them like a real player would — without ever modifying the game files — to gather, build, upgrade buildings and send resources to your main account, which you keep playing yourself.", de:"DjonBot ist ein Multi-Game-Bot für Ihre Farm-Accounts. Er spielt sie wie ein echter Spieler — ohne jemals die Spieldateien zu verändern —, um zu sammeln, zu bauen, Gebäude auszubauen und Ressourcen an Ihren Hauptaccount zu senden, den Sie weiterhin selbst spielen.", es:"DjonBot es un bot multijuego pensado para tus cuentas granja. Las juega como lo haría un jugador real — sin modificar nunca los archivos del juego — para recolectar, construir, mejorar edificios y enviar recursos a tu cuenta principal, que sigues jugando tú.", it:"DjonBot è un bot multi-gioco pensato per i tuoi account farm. Li gioca come farebbe un vero giocatore — senza mai modificare i file del gioco — per raccogliere, costruire, potenziare gli edifici e inviare risorse al tuo account principale, che continui a giocare tu.", "zh-Hans":"DjonBot 是一款为农场账号打造的多游戏机器人。它像真实玩家一样操作这些账号（绝不修改游戏文件），负责采集、建造、升级建筑，并把资源送到由您亲自操作的主账号。", "zh-Hant":"DjonBot 是一款為農場帳號打造的多遊戲機器人。它像真實玩家一樣操作這些帳號（絕不修改遊戲檔案），負責採集、建造、升級建築，並把資源送到由您親自操作的主帳號。", ko:"DjonBot은 파밍 계정을 위한 멀티 게임 봇입니다. 게임 파일을 전혀 수정하지 않고 실제 플레이어처럼 계정을 플레이하며, 채집·건설·건물 업그레이드를 하고 직접 플레이하는 본계정으로 자원을 보냅니다.", ja:"DjonBot はファームアカウント向けのマルチゲーム対応ボットです。ゲームファイルを一切変更せず、実際のプレイヤーのように操作して、採集・建設・建物の強化を行い、あなた自身が遊ぶメインアカウントへ資源を送ります。", ru:"DjonBot — мультиигровой бот для ваших фарм-аккаунтов. Он играет на них как настоящий игрок — никогда не изменяя файлы игры, — собирает ресурсы, строит, улучшает здания и отправляет ресурсы на ваш основной аккаунт, на котором вы продолжаете играть сами.", "pt-BR":"O DjonBot é um bot multijogos feito para suas contas farm. Ele as joga como um jogador real faria — sem nunca modificar os arquivos do jogo — para coletar, construir, melhorar edifícios e enviar recursos para sua conta principal, que você continua jogando.", tr:"DjonBot, farm hesaplarınız için tasarlanmış çoklu oyun botudur. Oyun dosyalarını asla değiştirmeden, gerçek bir oyuncu gibi oynayarak toplar, inşa eder, binaları yükseltir ve kaynakları kendiniz oynamaya devam ettiğiniz ana hesabınıza gönderir.", vi:"DjonBot là bot đa trò chơi dành cho các tài khoản farm của bạn. Nó chơi như một người chơi thật — không bao giờ sửa tệp trò chơi — để thu thập, xây dựng, nâng cấp công trình và gửi tài nguyên về tài khoản chính mà bạn vẫn tự chơi." },
+    hero_cta_primary: { fr:"Télécharger pour Windows", en:"Download for Windows", de:"Für Windows herunterladen", es:"Descargar para Windows", it:"Scarica per Windows", "zh-Hans":"下载 Windows 版", "zh-Hant":"下載 Windows 版", ko:"Windows용 다운로드", ja:"Windows版をダウンロード", ru:"Скачать для Windows", "pt-BR":"Baixar para Windows", tr:"Windows için indir", vi:"Tải về cho Windows" },
+    hero_cta_secondary: { fr:"Voir les fonctionnalités", en:"See features", de:"Funktionen ansehen", es:"Ver funciones", it:"Vedi le funzionalità", "zh-Hans":"查看功能", "zh-Hant":"查看功能", ko:"기능 보기", ja:"機能を見る", ru:"Посмотреть возможности", "pt-BR":"Ver funcionalidades", tr:"Özellikleri gör", vi:"Xem tính năng" },
+    hero_note: { fr:"Windows 10/11 · nécessite un appareil ou émulateur connecté en ADB", en:"Windows 10/11 · requires a device or emulator connected via ADB", de:"Windows 10/11 · erfordert ein per ADB verbundenes Gerät oder einen Emulator", es:"Windows 10/11 · requiere un dispositivo o emulador conectado por ADB", it:"Windows 10/11 · richiede un dispositivo o emulatore collegato via ADB", "zh-Hans":"Windows 10/11 · 需要通过 ADB 连接的设备或模拟器", "zh-Hant":"Windows 10/11 · 需要透過 ADB 連接的裝置或模擬器", ko:"Windows 10/11 · ADB로 연결된 기기 또는 에뮬레이터가 필요합니다", ja:"Windows 10/11 · ADB接続のデバイスまたはエミュレーターが必要です", ru:"Windows 10/11 · требуется устройство или эмулятор, подключённые через ADB", "pt-BR":"Windows 10/11 · requer um dispositivo ou emulador conectado via ADB", tr:"Windows 10/11 · ADB üzerinden bağlı bir cihaz veya emülatör gerektirir", vi:"Windows 10/11 · cần thiết bị hoặc giả lập được kết nối qua ADB" },
+
+    status_progress: { fr:"En cours", en:"In progress", de:"Läuft", es:"En curso", it:"In corso", "zh-Hans":"进行中", "zh-Hant":"進行中", ko:"진행 중", ja:"進行中", ru:"Выполняется", "pt-BR":"Em andamento", tr:"Devam ediyor", vi:"Đang thực hiện" },
+    status_done: { fr:"Terminé", en:"Done", de:"Fertig", es:"Completado", it:"Completato", "zh-Hans":"已完成", "zh-Hant":"已完成", ko:"완료", ja:"完了", ru:"Готово", "pt-BR":"Concluído", tr:"Tamamlandı", vi:"Hoàn thành" },
+    status_waiting: { fr:"En attente", en:"Waiting", de:"Wartend", es:"En espera", it:"In attesa", "zh-Hans":"等待中", "zh-Hant":"等待中", ko:"대기 중", ja:"待機中", ru:"Ожидание", "pt-BR":"Em espera", tr:"Bekliyor", vi:"Đang chờ" },
+    mock_footer_note: { fr:"2 / 5 bâtiments traités · compte \"Royaume-1\"", en:"2 / 5 buildings processed · account \"Kingdom-1\"", de:"2 / 5 Gebäude bearbeitet · Konto \"Königreich-1\"", es:"2 / 5 edificios procesados · cuenta \"Reino-1\"", it:"2 / 5 edifici elaborati · account \"Regno-1\"", "zh-Hans":"已处理 2 / 5 个建筑 · 账号 \"王国-1\"", "zh-Hant":"已處理 2 / 5 個建築 · 帳號 \"王國-1\"", ko:"2 / 5 건물 처리됨 · 계정 \"왕국-1\"", ja:"2 / 5 棟処理済み · アカウント「王国-1」", ru:"2 / 5 построек обработано · аккаунт \"Королевство-1\"", "pt-BR":"2 / 5 construções processadas · conta \"Reino-1\"", tr:"2 / 5 bina işlendi · hesap \"Krallık-1\"", vi:"Đã xử lý 2 / 5 công trình · tài khoản \"Vương Quốc-1\"" },
+
+    features_title: { fr:"Ce que DjonBot automatise", en:"What DjonBot automates", de:"Was DjonBot automatisiert", es:"Lo que DjonBot automatiza", it:"Cosa automatizza DjonBot", "zh-Hans":"DjonBot 能为您自动完成的事", "zh-Hant":"DjonBot 能為您自動完成的事", ko:"DjonBot이 자동화하는 기능", ja:"DjonBotが自動化すること", ru:"Что автоматизирует DjonBot", "pt-BR":"O que o DjonBot automatiza", tr:"DjonBot'un otomatikleştirdikleri", vi:"Những gì DjonBot tự động hóa" },
+    features_intro: { fr:"Un bot intelligent, pas un hack : il observe l'écran et clique comme vous le feriez, sans jamais toucher aux fichiers du jeu.", en:"A smart bot, not a hack: it watches the screen and clicks just like you would, never touching the game files.", de:"Ein intelligenter Bot, kein Hack: Er beobachtet den Bildschirm und klickt wie Sie es tun würden, ohne jemals die Spieldateien anzufassen.", es:"Un bot inteligente, no un hack: observa la pantalla y pulsa como lo harías tú, sin tocar nunca los archivos del juego.", it:"Un bot intelligente, non un trucco: osserva lo schermo e clicca come faresti tu, senza mai toccare i file di gioco.", "zh-Hans":"这是一个智能机器人，而非外挂：它观察屏幕并像您一样点击，绝不触碰游戏文件。", "zh-Hant":"這是一個智慧機器人，而非外掛：它觀察螢幕並像您一樣點擊，絕不觸碰遊戲檔案。", ko:"해킹이 아닌 똑똑한 봇입니다: 화면을 보고 당신처럼 클릭할 뿐, 게임 파일은 절대 건드리지 않습니다.", ja:"ハックではなく、賢いボットです：画面を見てあなたと同じようにクリックするだけで、ゲームファイルには一切触れません。", ru:"Умный бот, а не взлом: он наблюдает за экраном и нажимает так же, как это делали бы вы, никогда не трогая файлы игры.", "pt-BR":"Um bot inteligente, não um hack: ele observa a tela e clica como você faria, sem jamais tocar nos arquivos do jogo.", tr:"Bir hile değil, akıllı bir bot: ekranı izler ve sizin yapacağınız gibi tıklar, oyun dosyalarına asla dokunmaz.", vi:"Một bot thông minh, không phải hack: nó quan sát màn hình và nhấp chuột như bạn vẫn làm, không bao giờ đụng đến tệp trò chơi." },
+
+    feat1_title: { fr:"Automatisation intelligente", en:"Smart automation", de:"Intelligente Automatisierung", es:"Automatización inteligente", it:"Automazione intelligente", "zh-Hans":"智能自动化", "zh-Hant":"智慧自動化", ko:"스마트 자동화", ja:"スマート自動化", ru:"Умная автоматизация", "pt-BR":"Automação inteligente", tr:"Akıllı otomasyon", vi:"Tự động hóa thông minh" },
+    feat1_desc: { fr:"DjonBot lit l'écran et agit comme un joueur — aucune modification des fichiers du jeu.", en:"DjonBot reads the screen and acts like a player — no modification of the game files.", de:"DjonBot liest den Bildschirm und handelt wie ein Spieler — keine Veränderung der Spieldateien.", es:"DjonBot lee la pantalla y actúa como un jugador — sin modificar los archivos del juego.", it:"DjonBot legge lo schermo e agisce come un giocatore — nessuna modifica ai file di gioco.", "zh-Hans":"DjonBot 读取屏幕并像玩家一样操作——不对游戏文件做任何修改。", "zh-Hant":"DjonBot 讀取螢幕並像玩家一樣操作——不對遊戲檔案做任何修改。", ko:"DjonBot은 화면을 읽고 플레이어처럼 행동합니다 — 게임 파일은 전혀 수정하지 않습니다.", ja:"DjonBotは画面を読み取り、プレイヤーのように行動します — ゲームファイルの改変は一切ありません。", ru:"DjonBot считывает экран и действует как игрок — без каких-либо изменений файлов игры.", "pt-BR":"O DjonBot lê a tela e age como um jogador — nenhuma modificação nos arquivos do jogo.", tr:"DjonBot ekranı okur ve bir oyuncu gibi hareket eder — oyun dosyalarında hiçbir değişiklik yapılmaz.", vi:"DjonBot đọc màn hình và hành động như một người chơi — không hề chỉnh sửa tệp trò chơi." },
+    feat2_title: { fr:"Gestion des ressources", en:"Resource management", de:"Ressourcenverwaltung", es:"Gestión de recursos", it:"Gestione delle risorse", "zh-Hans":"资源管理", "zh-Hant":"資源管理", ko:"자원 관리", ja:"資源管理", ru:"Управление ресурсами", "pt-BR":"Gestão de recursos", tr:"Kaynak yönetimi", vi:"Quản lý tài nguyên" },
+    feat2_desc: { fr:"Collecte Nourriture, Bois, Or et Pierre en continu, sans que vous ayez à surveiller la carte.", en:"Gathers Food, Wood, Gold and Stone around the clock, without you having to watch the map.", de:"Sammelt rund um die Uhr Nahrung, Holz, Gold und Stein, ohne dass Sie die Karte im Auge behalten müssen.", es:"Recolecta Comida, Madera, Oro y Piedra sin parar, sin que tengas que vigilar el mapa.", it:"Raccoglie Cibo, Legno, Oro e Pietra senza sosta, senza che tu debba controllare la mappa.", "zh-Hans":"持续采集食物、木材、黄金和石料，无需您盯着地图。", "zh-Hant":"持續採集食物、木材、黃金和石料，無需您盯著地圖。", ko:"식량, 목재, 금, 석재를 쉬지 않고 채집하여 지도를 지켜볼 필요가 없습니다.", ja:"食料・木材・金・石を24時間絶え間なく採集するので、マップを見張る必要はありません。", ru:"Непрерывно собирает еду, дерево, золото и камень — вам не нужно следить за картой.", "pt-BR":"Coleta Comida, Madeira, Ouro e Pedra continuamente, sem que você precise vigiar o mapa.", tr:"Haritayı izlemenize gerek kalmadan sürekli olarak Yiyecek, Odun, Altın ve Taş toplar.", vi:"Thu thập Lương thực, Gỗ, Vàng và Đá liên tục, mà bạn không cần canh chừng bản đồ." },
+    feat3_title: { fr:"Améliorations de bâtiments", en:"Building upgrades", de:"Gebäude-Upgrades", es:"Mejoras de edificios", it:"Potenziamenti degli edifici", "zh-Hans":"建筑升级", "zh-Hant":"建築升級", ko:"건물 업그레이드", ja:"建物のアップグレード", ru:"Улучшение построек", "pt-BR":"Melhorias de construções", tr:"Bina geliştirmeleri", vi:"Nâng cấp công trình" },
+    feat3_desc: { fr:"File d'attente automatique pour chaque bâtiment, en mode Ville complète ou bâtiment par bâtiment.", en:"Automatic queue for every building, in full-Town mode or building-by-building.", de:"Automatische Warteschlange für jedes Gebäude, im Modus „Ganze Stadt“ oder Gebäude für Gebäude.", es:"Cola automática para cada edificio, en modo Ciudad completa o edificio por edificio.", it:"Coda automatica per ogni edificio, in modalità Città completa o edificio per edificio.", "zh-Hans":"为每座建筑自动排队，支持「全城」模式或逐一建筑模式。", "zh-Hant":"為每座建築自動排隊，支援「全城」模式或逐一建築模式。", ko:"모든 건물에 대해 자동 대기열을 구성하며, '전체 마을' 모드 또는 건물별 모드로 진행합니다.", ja:"すべての建物を自動でキューに入れます。「街全体」モードでも建物ごとのモードでも対応。", ru:"Автоматическая очередь для каждой постройки — в режиме «весь город» или по одной постройке.", "pt-BR":"Fila automática para cada construção, no modo Cidade completa ou construção por construção.", tr:"Her bina için otomatik sıra, Tüm Şehir modunda veya bina bina olarak.", vi:"Hàng đợi tự động cho từng công trình, theo chế độ Toàn thành phố hoặc từng công trình một." },
+    feat4_title: { fr:"Multi-comptes", en:"Multi-account", de:"Mehrere Konten", es:"Multi-cuenta", it:"Multi-account", "zh-Hans":"多账号", "zh-Hant":"多帳號", ko:"다중 계정", ja:"マルチアカウント", ru:"Мультиаккаунт", "pt-BR":"Multi-contas", tr:"Çoklu hesap", vi:"Đa tài khoản" },
+    feat4_desc: { fr:"Plusieurs appareils ou émulateurs en parallèle, chacun avec son propre profil et ses propres réglages.", en:"Several devices or emulators in parallel, each with its own profile and settings.", de:"Mehrere Geräte oder Emulatoren gleichzeitig, jedes mit eigenem Profil und eigenen Einstellungen.", es:"Varios dispositivos o emuladores en paralelo, cada uno con su propio perfil y configuración.", it:"Più dispositivi o emulatori in parallelo, ciascuno con il proprio profilo e le proprie impostazioni.", "zh-Hans":"多台设备或模拟器并行运行，每个都有独立的配置和设置。", "zh-Hant":"多台裝置或模擬器並行運作，每個都有獨立的設定檔和設置。", ko:"여러 기기나 에뮬레이터를 동시에 실행하며, 각각 고유한 프로필과 설정을 가집니다.", ja:"複数のデバイスやエミュレーターを並行して使用でき、それぞれ独自のプロファイルと設定を持ちます。", ru:"Несколько устройств или эмуляторов одновременно, у каждого — свой профиль и настройки.", "pt-BR":"Vários dispositivos ou emuladores em paralelo, cada um com seu próprio perfil e configurações.", tr:"Her biri kendi profiline ve ayarlarına sahip, paralel çalışan birden fazla cihaz veya emülatör.", vi:"Nhiều thiết bị hoặc trình giả lập chạy song song, mỗi cái có hồ sơ và cài đặt riêng." },
+    feat5_title: { fr:"Récupération intelligente", en:"Smart recovery", de:"Intelligente Fehlerbehebung", es:"Recuperación inteligente", it:"Ripristino intelligente", "zh-Hans":"智能恢复", "zh-Hant":"智慧復原", ko:"스마트 복구", ja:"スマートリカバリー", ru:"Умное восстановление", "pt-BR":"Recuperação inteligente", tr:"Akıllı kurtarma", vi:"Khôi phục thông minh" },
+    feat5_desc: { fr:"Un popup inattendu ou un blocage ? Le bot le détecte, demande de l'aide si besoin, puis reprend seul.", en:"An unexpected popup or a stuck state? The bot detects it, asks for help if needed, then carries on by itself.", de:"Ein unerwartetes Popup oder eine Blockade? Der Bot erkennt es, bittet bei Bedarf um Hilfe und macht dann von selbst weiter.", es:"¿Una ventana emergente inesperada o un bloqueo? El bot lo detecta, pide ayuda si es necesario y luego continúa solo.", it:"Un popup inaspettato o un blocco? Il bot lo rileva, chiede aiuto se necessario e poi riprende da solo.", "zh-Hans":"遇到意外弹窗或卡死？机器人会自动识别，必要时请求协助，然后自行继续。", "zh-Hant":"遇到意外彈窗或卡住？機器人會自動偵測，必要時請求協助，然後自行繼續。", ko:"예상치 못한 팝업이나 멈춤 현상이 발생하면? 봇이 이를 감지하고 필요시 도움을 요청한 뒤 스스로 다시 진행합니다.", ja:"予期しないポップアップやフリーズが発生しても？ボットがそれを検知し、必要なら助けを求め、その後は自力で再開します。", ru:"Неожиданное всплывающее окно или зависание? Бот обнаруживает это, при необходимости запрашивает помощь, а затем продолжает работу самостоятельно.", "pt-BR":"Um pop-up inesperado ou uma travada? O bot detecta, pede ajuda se necessário e depois continua sozinho.", tr:"Beklenmedik bir açılır pencere veya takılma mı oldu? Bot bunu algılar, gerekirse yardım ister ve ardından kendi kendine devam eder.", vi:"Gặp cửa sổ bật lên bất ngờ hoặc bị kẹt? Bot sẽ phát hiện, yêu cầu trợ giúp nếu cần, rồi tự tiếp tục." },
+    feat6_title: { fr:"Planification", en:"Scheduling", de:"Planung", es:"Programación", it:"Pianificazione", "zh-Hans":"任务调度", "zh-Hant":"任務排程", ko:"일정 예약", ja:"スケジューリング", ru:"Планирование", "pt-BR":"Agendamento", tr:"Zamanlama", vi:"Lập lịch" },
+    feat6_desc: { fr:"Enchaîne les actions dans l'ordre choisi, du réveil de la ville jusqu'au dernier bâtiment, sans votre attention.", en:"Chains actions in the order you choose, from waking the town to the last building, without your attention.", de:"Reiht Aktionen in der von Ihnen gewählten Reihenfolge aneinander, vom Aufwecken der Stadt bis zum letzten Gebäude — ganz ohne Ihr Zutun.", es:"Encadena las acciones en el orden que elijas, desde despertar la ciudad hasta el último edificio, sin que tengas que prestarle atención.", it:"Concatena le azioni nell'ordine scelto, dal risveglio della città fino all'ultimo edificio, senza che tu debba prestarci attenzione.", "zh-Hans":"按您选择的顺序连续执行操作，从唤醒城镇到最后一座建筑，全程无需您关注。", "zh-Hant":"按您選擇的順序連續執行操作，從喚醒城鎮到最後一座建築，全程無需您關注。", ko:"마을을 깨우는 것부터 마지막 건물까지, 당신이 선택한 순서대로 작업을 연이어 수행하며 신경 쓸 필요가 없습니다.", ja:"街を起動することから最後の建物まで、あなたが選んだ順序でアクションを連続実行し、注意を払う必要はありません。", ru:"Выполняет действия в выбранном вами порядке — от пробуждения города до последней постройки — без вашего участия.", "pt-BR":"Encadeia as ações na ordem escolhida, desde acordar a cidade até a última construção, sem precisar da sua atenção.", tr:"Şehri uyandırmaktan son binaya kadar, seçtiğiniz sırayla eylemleri art arda gerçekleştirir, dikkatinize gerek kalmadan.", vi:"Thực hiện các hành động liên tiếp theo thứ tự bạn chọn, từ đánh thức thị trấn đến công trình cuối cùng, mà không cần bạn chú ý." },
+
+    how_title: { fr:"Comment ça marche", en:"How it works", de:"So funktioniert's", es:"Cómo funciona", it:"Come funziona", "zh-Hans":"工作原理", "zh-Hant":"運作原理", ko:"작동 방식", ja:"使い方", ru:"Как это работает", "pt-BR":"Como funciona", tr:"Nasıl çalışır", vi:"Cách hoạt động" },
+    how1_title: { fr:"Téléchargez et installez", en:"Download and install", de:"Herunterladen und installieren", es:"Descarga e instala", it:"Scarica e installa", "zh-Hans":"下载并安装", "zh-Hant":"下載並安裝", ko:"다운로드 및 설치", ja:"ダウンロードしてインストール", ru:"Скачайте и установите", "pt-BR":"Baixe e instale", tr:"İndirin ve kurun", vi:"Tải về và cài đặt" },
+    how1_desc: { fr:"Récupérez l'installeur Windows et lancez DjonBot comme n'importe quelle application.", en:"Grab the Windows installer and launch DjonBot like any other app.", de:"Laden Sie das Windows-Installationsprogramm herunter und starten Sie DjonBot wie jede andere Anwendung.", es:"Descarga el instalador de Windows y abre DjonBot como cualquier otra aplicación.", it:"Scarica il programma di installazione per Windows e avvia DjonBot come qualsiasi altra applicazione.", "zh-Hans":"下载 Windows 安装程序，像启动任何其他应用一样启动 DjonBot。", "zh-Hant":"下載 Windows 安裝程式，像啟動任何其他應用程式一樣啟動 DjonBot。", ko:"Windows 설치 프로그램을 받아 다른 애플리케이션처럼 DjonBot을 실행하세요.", ja:"Windows用インストーラーを入手し、他のアプリと同じようにDjonBotを起動します。", ru:"Скачайте установщик для Windows и запустите DjonBot как любое другое приложение.", "pt-BR":"Baixe o instalador do Windows e abra o DjonBot como qualquer outro aplicativo.", tr:"Windows yükleyicisini indirin ve DjonBot'u diğer uygulamalar gibi başlatın.", vi:"Tải trình cài đặt Windows và khởi chạy DjonBot như bất kỳ ứng dụng nào khác." },
+    how2_title: { fr:"Connectez votre appareil", en:"Connect your device", de:"Verbinden Sie Ihr Gerät", es:"Conecta tu dispositivo", it:"Collega il tuo dispositivo", "zh-Hans":"连接您的设备", "zh-Hant":"連接您的裝置", ko:"기기 연결하기", ja:"デバイスを接続する", ru:"Подключите устройство", "pt-BR":"Conecte seu dispositivo", tr:"Cihazınızı bağlayın", vi:"Kết nối thiết bị của bạn" },
+    how2_desc: { fr:"Reliez votre téléphone ou votre émulateur via ADB — DjonBot le détecte automatiquement.", en:"Link your phone or emulator via ADB — DjonBot detects it automatically.", de:"Verbinden Sie Ihr Telefon oder Ihren Emulator über ADB — DjonBot erkennt es automatisch.", es:"Conecta tu teléfono o emulador mediante ADB — DjonBot lo detecta automáticamente.", it:"Collega il tuo telefono o emulatore tramite ADB — DjonBot lo rileva automaticamente.", "zh-Hans":"通过 ADB 连接您的手机或模拟器——DjonBot 会自动检测。", "zh-Hant":"透過 ADB 連接您的手機或模擬器——DjonBot 會自動偵測。", ko:"ADB를 통해 휴대폰이나 에뮬레이터를 연결하세요 — DjonBot이 자동으로 감지합니다.", ja:"ADB経由でスマートフォンやエミュレーターを接続してください — DjonBotが自動で検出します。", ru:"Подключите телефон или эмулятор через ADB — DjonBot обнаружит его автоматически.", "pt-BR":"Conecte seu telefone ou emulador via ADB — o DjonBot o detecta automaticamente.", tr:"Telefonunuzu veya emülatörünüzü ADB ile bağlayın — DjonBot bunu otomatik olarak algılar.", vi:"Kết nối điện thoại hoặc trình giả lập của bạn qua ADB — DjonBot sẽ tự động nhận diện." },
+    how3_title: { fr:"Choisissez vos actions", en:"Choose your actions", de:"Wählen Sie Ihre Aktionen", es:"Elige tus acciones", it:"Scegli le tue azioni", "zh-Hans":"选择您的操作", "zh-Hant":"選擇您的操作", ko:"원하는 작업 선택", ja:"アクションを選択する", ru:"Выберите действия", "pt-BR":"Escolha suas ações", tr:"Eylemlerinizi seçin", vi:"Chọn các hành động của bạn" },
+    how3_desc: { fr:"Cochez les bâtiments et les tâches à automatiser, puis laissez DjonBot tourner en arrière-plan.", en:"Check the buildings and tasks to automate, then let DjonBot run in the background.", de:"Wählen Sie die zu automatisierenden Gebäude und Aufgaben aus und lassen Sie DjonBot im Hintergrund laufen.", es:"Marca los edificios y tareas que quieres automatizar, y deja que DjonBot funcione en segundo plano.", it:"Seleziona gli edifici e le attività da automatizzare, poi lascia che DjonBot funzioni in background.", "zh-Hans":"勾选要自动化的建筑和任务，然后让 DjonBot 在后台运行。", "zh-Hant":"勾選要自動化的建築和任務，然後讓 DjonBot 在背景執行。", ko:"자동화할 건물과 작업을 선택한 다음, DjonBot이 백그라운드에서 실행되도록 두세요.", ja:"自動化したい建物やタスクにチェックを入れ、DjonBotをバックグラウンドで実行させましょう。", ru:"Отметьте постройки и задачи, которые нужно автоматизировать, и позвольте DjonBot работать в фоне.", "pt-BR":"Marque as construções e tarefas a automatizar, e deixe o DjonBot rodar em segundo plano.", tr:"Otomatikleştirmek istediğiniz binaları ve görevleri işaretleyin, ardından DjonBot'un arka planda çalışmasına izin verin.", vi:"Chọn các công trình và nhiệm vụ cần tự động hóa, sau đó để DjonBot chạy ngầm." },
+
+    news_title: { fr:"Toujours en progrès", en:"Always improving", de:"Stets in Entwicklung", es:"Siempre en progreso", it:"Sempre in evoluzione", "zh-Hans":"持续进步", "zh-Hant":"持續進步", ko:"끊임없이 발전 중", ja:"常に進化中", ru:"Постоянное развитие", "pt-BR":"Sempre em evolução", tr:"Sürekli gelişiyor", vi:"Luôn không ngừng cải tiến" },
+    news_intro: { fr:"DjonBot évolue en continu : chaque mise à jour le rend plus rapide et plus fiable.", en:"DjonBot keeps evolving: every update makes it faster and more reliable.", de:"DjonBot entwickelt sich ständig weiter: Jedes Update macht es schneller und zuverlässiger.", es:"DjonBot evoluciona constantemente: cada actualización lo hace más rápido y más fiable.", it:"DjonBot si evolve costantemente: ogni aggiornamento lo rende più veloce e più affidabile.", "zh-Hans":"DjonBot 持续进化：每次更新都让它更快、更可靠。", "zh-Hant":"DjonBot 持續進化：每次更新都讓它更快、更可靠。", ko:"DjonBot은 끊임없이 발전합니다: 업데이트할 때마다 더 빠르고 안정적으로 개선됩니다.", ja:"DjonBotは絶えず進化しています：アップデートのたびに、より速く、より信頼性の高いものになります。", ru:"DjonBot постоянно развивается: с каждым обновлением он становится быстрее и надёжнее.", "pt-BR":"O DjonBot está sempre evoluindo: cada atualização o torna mais rápido e mais confiável.", tr:"DjonBot sürekli gelişiyor: her güncelleme onu daha hızlı ve daha güvenilir hale getiriyor.", vi:"DjonBot không ngừng phát triển: mỗi bản cập nhật giúp nó nhanh hơn và đáng tin cậy hơn." },
+    news1_title: { fr:"Plus rapide", en:"Faster", de:"Schneller", es:"Más rápido", it:"Più veloce", "zh-Hans":"更快", "zh-Hant":"更快", ko:"더 빨라짐", ja:"より高速に", ru:"Быстрее", "pt-BR":"Mais rápido", tr:"Daha hızlı", vi:"Nhanh hơn" },
+    news1_desc: { fr:"Les files d'amélioration de bâtiments s'enchaînent directement, sans rouvrir chaque écran.", en:"Building-upgrade queues now chain directly, without reopening each screen.", de:"Die Warteschlangen für Gebäude-Upgrades laufen jetzt direkt hintereinander ab, ohne jeden Bildschirm erneut zu öffnen.", es:"Las colas de mejora de edificios ahora se encadenan directamente, sin reabrir cada pantalla.", it:"Le code di potenziamento degli edifici ora si concatenano direttamente, senza riaprire ogni schermata.", "zh-Hans":"建筑升级队列现在可以直接连续执行，无需重新打开每个界面。", "zh-Hant":"建築升級佇列現在可以直接連續執行，無需重新開啟每個畫面。", ko:"건물 업그레이드 대기열이 이제 각 화면을 다시 열지 않고도 바로 연이어 진행됩니다.", ja:"建物アップグレードのキューは、各画面を開き直すことなく直接連続して処理されるようになりました。", ru:"Очереди улучшения построек теперь выполняются подряд, без повторного открытия каждого экрана.", "pt-BR":"As filas de melhoria de construções agora se encadeiam diretamente, sem reabrir cada tela.", tr:"Bina geliştirme sıraları artık her ekranı yeniden açmadan doğrudan art arda işleniyor.", vi:"Hàng đợi nâng cấp công trình giờ đây nối tiếp trực tiếp, không cần mở lại từng màn hình." },
+    news2_title: { fr:"Plus fiable", en:"More reliable", de:"Zuverlässiger", es:"Más fiable", it:"Più affidabile", "zh-Hans":"更可靠", "zh-Hant":"更可靠", ko:"더 안정적으로", ja:"より信頼性が高く", ru:"Надёжнее", "pt-BR":"Mais confiável", tr:"Daha güvenilir", vi:"Đáng tin cậy hơn" },
+    news2_desc: { fr:"Le bot sait reconnaître quand il est bloqué et demande de l'aide au lieu de rester figé sur un popup.", en:"The bot recognizes when it's stuck and asks for help instead of freezing on an unexpected popup.", de:"Der Bot erkennt, wenn er feststeckt, und bittet um Hilfe, anstatt bei einem unerwarteten Popup hängen zu bleiben.", es:"El bot reconoce cuándo está bloqueado y pide ayuda en lugar de quedarse atascado en una ventana emergente.", it:"Il bot riconosce quando è bloccato e chiede aiuto invece di restare bloccato su un popup imprevisto.", "zh-Hans":"机器人能识别自己是否卡住，并在遇到意外弹窗时请求协助，而不是僵在原地。", "zh-Hant":"機器人能辨識自己是否卡住，並在遇到意外彈窗時請求協助，而不是僵在原地。", ko:"봇은 자신이 멈췄음을 인식하고, 예상치 못한 팝업에서 멈춰 있는 대신 도움을 요청합니다.", ja:"ボットは自分が行き詰まったことを認識し、予期しないポップアップで固まる代わりに助けを求めます。", ru:"Бот распознаёт, когда он застрял, и запрашивает помощь вместо того, чтобы зависнуть на неожиданном всплывающем окне.", "pt-BR":"O bot reconhece quando está travado e pede ajuda em vez de ficar parado em um pop-up inesperado.", tr:"Bot sıkıştığını fark eder ve beklenmedik bir açılır pencerede donmak yerine yardım ister.", vi:"Bot nhận biết khi nó bị kẹt và yêu cầu trợ giúp thay vì đứng im trước một cửa sổ bật lên bất ngờ." },
+    news3_title: { fr:"Plus facile à suivre", en:"Easier to follow", de:"Besser nachvollziehbar", es:"Más fácil de seguir", it:"Più facile da seguire", "zh-Hans":"更易于追踪", "zh-Hant":"更易於追蹤", ko:"더 쉽게 확인 가능", ja:"より把握しやすく", ru:"Удобнее отслеживать", "pt-BR":"Mais fácil de acompanhar", tr:"Takip etmesi daha kolay", vi:"Dễ theo dõi hơn" },
+    news3_desc: { fr:"Chaque action signale son état en temps réel : vous savez toujours ce qui tourne sur chaque compte.", en:"Every action reports its status in real time: you always know what's running on each account.", de:"Jede Aktion meldet ihren Status in Echtzeit: Sie wissen immer, was auf jedem Konto läuft.", es:"Cada acción informa su estado en tiempo real: siempre sabrás qué se está ejecutando en cada cuenta.", it:"Ogni azione segnala il proprio stato in tempo reale: saprai sempre cosa sta girando su ogni account.", "zh-Hans":"每个操作都会实时报告状态：您始终清楚每个账号上正在运行什么。", "zh-Hant":"每個操作都會即時回報狀態：您始終清楚每個帳號上正在執行什麼。", ko:"모든 작업은 실시간으로 상태를 보고합니다: 각 계정에서 무엇이 실행 중인지 항상 알 수 있습니다.", ja:"すべてのアクションはリアルタイムで状態を報告します：各アカウントで何が実行中か、常に把握できます。", ru:"Каждое действие сообщает о своём статусе в реальном времени: вы всегда знаете, что происходит на каждом аккаунте.", "pt-BR":"Cada ação informa seu status em tempo real: você sempre sabe o que está rodando em cada conta.", tr:"Her eylem durumunu gerçek zamanlı olarak bildirir: her hesapta ne çalıştığını her zaman bilirsiniz.", vi:"Mỗi hành động báo cáo trạng thái theo thời gian thực: bạn luôn biết điều gì đang chạy trên từng tài khoản." },
+
+    dl_title: { fr:"Prêt à laisser DjonBot jouer pour vous ?", en:"Ready to let DjonBot play for you?", de:"Bereit, DjonBot für Sie spielen zu lassen?", es:"¿Listo para dejar que DjonBot juegue por ti?", it:"Pronto a lasciare che DjonBot giochi per te?", "zh-Hans":"准备好让 DjonBot 替你玩了吗？", "zh-Hant":"準備好讓 DjonBot 替你玩了嗎？", ko:"DjonBot이 대신 플레이하게 할 준비가 되셨나요?", ja:"DjonBot にプレイを任せる準備はできましたか？", ru:"Готовы позволить DjonBot играть за вас?", "pt-BR":"Pronto para deixar o DjonBot jogar por você?", tr:"DjonBot'un sizin yerinize oynamasına hazır mısınız?", vi:"Sẵn sàng để DjonBot chơi thay bạn chưa?" },
+    dl_text: { fr:"Installez DjonBot sur Windows et laissez-le gérer vos bâtiments et vos ressources pendant que vous faites autre chose.", en:"Install DjonBot on Windows and let it manage your buildings and resources while you do something else.", de:"Installieren Sie DjonBot unter Windows und lassen Sie es Ihre Gebäude und Ressourcen verwalten, während Sie etwas anderes tun.", es:"Instala DjonBot en Windows y deja que gestione tus edificios y recursos mientras haces otra cosa.", it:"Installa DjonBot su Windows e lascia che gestisca i tuoi edifici e le tue risorse mentre fai altro.", "zh-Hans":"在 Windows 上安装 DjonBot，让它在您忙于其他事情时管理您的建筑和资源。", "zh-Hant":"在 Windows 上安裝 DjonBot，讓它在您忙於其他事情時管理您的建築和資源。", ko:"Windows에 DjonBot을 설치하고, 다른 일을 하는 동안 건물과 자원 관리를 맡기세요.", ja:"Windowsに DjonBotをインストールし、他のことをしている間に建物と資源の管理を任せましょう。", ru:"Установите DjonBot на Windows и позвольте ему управлять вашими постройками и ресурсами, пока вы заняты другими делами.", "pt-BR":"Instale o DjonBot no Windows e deixe que ele cuide das suas construções e recursos enquanto você faz outra coisa.", tr:"DjonBot'u Windows'a kurun ve siz başka işlerle uğraşırken binalarınızı ve kaynaklarınızı yönetmesine izin verin.", vi:"Cài đặt DjonBot trên Windows và để nó quản lý công trình cũng như tài nguyên của bạn trong khi bạn làm việc khác." },
+    dl_button: { fr:"Télécharger", en:"Download", de:"Herunterladen", es:"Descargar", it:"Scarica", "zh-Hans":"下载", "zh-Hant":"下載", ko:"다운로드", ja:"ダウンロード", ru:"Скачать", "pt-BR":"Baixar", tr:"İndir", vi:"Tải xuống" },
+    dl_note: { fr:"Windows 10/11 · nécessite un appareil ou émulateur connecté en ADB", en:"Windows 10/11 · requires a device or emulator connected via ADB", de:"Windows 10/11 · erfordert ein per ADB verbundenes Gerät oder einen Emulator", es:"Windows 10/11 · requiere un dispositivo o emulador conectado por ADB", it:"Windows 10/11 · richiede un dispositivo o emulatore collegato via ADB", "zh-Hans":"Windows 10/11 · 需要通过 ADB 连接的设备或模拟器", "zh-Hant":"Windows 10/11 · 需要透過 ADB 連接的裝置或模擬器", ko:"Windows 10/11 · ADB로 연결된 기기 또는 에뮬레이터가 필요합니다", ja:"Windows 10/11 · ADB接続のデバイスまたはエミュレーターが必要です", ru:"Windows 10/11 · требуется устройство или эмулятор, подключённые через ADB", "pt-BR":"Windows 10/11 · requer um dispositivo ou emulador conectado via ADB", tr:"Windows 10/11 · ADB üzerinden bağlı bir cihaz veya emülatör gerektirir", vi:"Windows 10/11 · cần thiết bị hoặc giả lập được kết nối qua ADB" },
+
+    footer_legal: { fr:"© 2026 DjonBot. Outil indépendant, non affilié aux éditeurs des jeux pris en charge. Les noms des jeux sont des marques de leurs propriétaires respectifs. À utiliser de façon responsable et conformément aux conditions d'utilisation de chaque jeu.", en:"© 2026 DjonBot. Independent tool, not affiliated with the publishers of the supported games. Game names are trademarks of their respective owners. Use responsibly and in accordance with each game's terms of service.", de:"© 2026 DjonBot. Unabhängiges Tool, nicht mit den Herausgebern der unterstützten Spiele verbunden. Spielenamen sind Marken ihrer jeweiligen Inhaber. Bitte verantwortungsbewusst und gemäß den Nutzungsbedingungen des jeweiligen Spiels verwenden.", es:"© 2026 DjonBot. Herramienta independiente, no afiliada a los editores de los juegos compatibles. Los nombres de los juegos son marcas de sus respectivos propietarios. Úsese de forma responsable y conforme a los términos de servicio de cada juego.", it:"© 2026 DjonBot. Strumento indipendente, non affiliato agli editori dei giochi supportati. I nomi dei giochi sono marchi dei rispettivi proprietari. Da utilizzare in modo responsabile e nel rispetto dei termini di servizio di ciascun gioco.", "zh-Hans":"© 2026 DjonBot。独立工具，与所支持游戏的发行商无关联。游戏名称为其各自所有者的商标。请负责任地使用，并遵守各游戏的服务条款。", "zh-Hant":"© 2026 DjonBot。獨立工具，與所支援遊戲的發行商無關聯。遊戲名稱為其各自所有者的商標。請負責任地使用，並遵守各遊戲的服務條款。", ko:"© 2026 DjonBot. 지원하는 게임의 퍼블리셔와 제휴하지 않은 독립적인 도구입니다. 게임 이름은 각 소유권자의 상표입니다. 각 게임의 서비스 약관에 따라 책임감 있게 사용하세요.", ja:"© 2026 DjonBot。本ツールは独立したものであり、対応ゲームのパブリッシャーとは提携していません。ゲーム名はそれぞれの権利者の商標です。各ゲームの利用規約に従い、責任を持ってご利用ください。", ru:"© 2026 DjonBot. Независимый инструмент, не связанный с издателями поддерживаемых игр. Названия игр — товарные знаки соответствующих правообладателей. Используйте ответственно и в соответствии с условиями использования каждой игры.", "pt-BR":"© 2026 DjonBot. Ferramenta independente, não afiliada às publicadoras dos jogos compatíveis. Os nomes dos jogos são marcas de seus respectivos proprietários. Use com responsabilidade e de acordo com os termos de serviço de cada jogo.", tr:"© 2026 DjonBot. Desteklenen oyunların yayıncılarıyla bağlantısı olmayan bağımsız bir araçtır. Oyun adları ilgili sahiplerinin ticari markalarıdır. Lütfen sorumlu bir şekilde ve her oyunun hizmet şartlarına uygun olarak kullanın.", vi:"© 2026 DjonBot. Công cụ độc lập, không liên kết với các nhà phát hành của những trò chơi được hỗ trợ. Tên trò chơi là thương hiệu của chủ sở hữu tương ứng. Vui lòng sử dụng có trách nhiệm và tuân thủ điều khoản dịch vụ của từng trò chơi." },
+  };
+
+  function getStored() {
+    try { return localStorage.getItem('djonbot_lang'); } catch (e) { return null; }
+  }
+  function setStored(lang) {
+    try { localStorage.setItem('djonbot_lang', lang); } catch (e) {}
+  }
+  function applyLang(lang) {
+    document.documentElement.setAttribute('lang', lang);
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) {
+      var key = nodes[i].getAttribute('data-i18n');
+      var entry = dict[key];
+      if (!entry) continue;
+      nodes[i].innerHTML = entry[lang] || entry.fr;
+    }
+    var sel = document.getElementById('lang-select');
+    if (sel) sel.value = lang;
+  }
+  window.djonbotSetLang = function (lang) {
+    setStored(lang);
+    applyLang(lang);
+  };
+  applyLang(getStored() || 'fr');
+})();
+</script>
+
+<script>
+  // Lien de telechargement toujours a jour (comme la page AntiVol GPS) : on demande a
+  // GitHub la derniere release publiee ("Latest") de DjonoBots/DjonBots-releases et on
+  // pointe le bouton directement sur son .exe ; la version s'affiche sous le bouton.
+  // Si GitHub ne repond pas : le bouton garde le lien vers la page de la release.
+  (function () {
+    var DEPOT = "DjonoBots/DjonBots-releases";
+    var bouton = document.getElementById("dl-btn");
+    var ligneVersion = document.getElementById("dl-version");
+    if (!bouton || !window.fetch) return;
+    fetch("https://api.github.com/repos/" + DEPOT + "/releases/latest", { headers: { "Accept": "application/vnd.github+json" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (release) {
+        if (!release) return;
+        var exe = (release.assets || []).filter(function (a) { return /\.exe$/i.test(a.name); })[0];
+        if (exe && exe.browser_download_url) bouton.href = exe.browser_download_url;
+        var version = String(release.tag_name || "").replace(/^v/i, "");
+        if (version && ligneVersion) {
+          var taille = exe && exe.size ? " · " + Math.round(exe.size / 1048576) + " MB" : "";
+          ligneVersion.textContent = "Version " + version + taille;
+        }
+      })
+      .catch(function () {});
+  })();
+</script>
+
+</body>
+</html>

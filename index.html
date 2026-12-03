@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DjonBot — Bot d’automatisation multi-jeux</title>
-<meta name="description" content="DjonBot est un bot multi-jeux : il automatise la gestion des ressources, les améliorations de bâtiments et la construction dans plusieurs jeux mobiles de stratégie, sans modifier les fichiers des jeux.">
+<title>DjonBot — Multi-game automation bot</title>
+<meta name="description" content="DjonBot is a multi-game bot for your farm accounts: it gathers, builds, upgrades buildings and sends resources to your main account, without ever modifying the game files.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -387,7 +387,8 @@
     setStored(lang);
     applyLang(lang);
   };
-  applyLang(getStored() || 'fr');
+  // Anglais par defaut ; la langue choisie par le visiteur est retenue ensuite.
+  applyLang(getStored() || 'en');
 })();
 </script>
 
